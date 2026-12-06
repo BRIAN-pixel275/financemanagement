@@ -6,7 +6,7 @@ import {
 } from 'recharts';
 import Card from '../components/Card';
 
-const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+const COLORS = ['#fa4a68','#40d99a','#f0ad68','#ff6b76','#ad7af5','#6dc9d2','#cc7a95'];
 
 export default function Analytics() {
   const [txns, setTxns]     = useState([]);

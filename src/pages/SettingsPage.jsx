@@ -1,20 +1,17 @@
 import { useState } from 'react';
-import { Save, Trash2, KeyRound, ShieldCheck, Eye } from 'lucide-react';
+import { Save, Trash2, KeyRound } from 'lucide-react';
 import { getSettings, saveSettings, getBudget, saveBudget, EXPENSE_CATEGORIES } from '../data/store';
 import { supabase } from '../supabase';
 import Card from '../components/Card';
-import { useAuth } from '../auth/AuthContext';
 
 export default function SettingsPage() {
   const [settings, setSettings]   = useState(getSettings());
   const [budget, setBudget]       = useState(getBudget());
   const [saved, setSaved]         = useState(false);
-  const [adminPass, setAdminPass] = useState('');
-  const [viewerPass, setViewerPass] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [passSaved, setPassSaved] = useState(false);
   const [passError, setPassError] = useState('');
-  const { user } = useAuth();
-
   const handleSave = () => {
     saveSettings(settings);
     saveBudget(budget);
@@ -24,36 +21,28 @@ export default function SettingsPage() {
 
   const handlePassSave = async () => {
     setPassError('');
+    if (newPassword.length < 8) {
+      setPassError('Use a password with at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPassError('The passwords do not match.');
+      return;
+    }
+
     try {
-      const hashPassword = async (plain) => {
-        const { data, error } = await supabase.functions.invoke('hash-password', {
-          body: { password: plain }
-        });
-        if (error) throw error;
-        return data.hash;
-      };
-
-      if (adminPass) {
-        const hash = await hashPassword(adminPass);
-        await supabase.from('settings').upsert({ key: 'adminPass', value: hash });
-      }
-
-      if (viewerPass) {
-        const hash = await hashPassword(viewerPass);
-        await supabase.from('settings').upsert({ key: 'viewerPass', value: hash });
-      }
-
-      if (!adminPass && !viewerPass) {
-        setPassError('Enter at least one password to update.');
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setPassError(`Password update failed: ${error.message}`);
         return;
       }
 
-      setAdminPass('');
-      setViewerPass('');
+      setNewPassword('');
+      setConfirmPassword('');
       setPassSaved(true);
       setTimeout(() => setPassSaved(false), 2000);
-    } catch (err) {
-      setPassError('Error saving passwords: ' + err.message);
+    } catch (error) {
+      setPassError(`Password update failed: ${error.message}`);
     }
   };
 
@@ -121,39 +110,37 @@ export default function SettingsPage() {
         </button>
       </Card>
 
-      {/* Password management */}
+      {/* Account password */}
       <Card className="fade-up-3" style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>
           <KeyRound size={16} color="var(--primary)" />
-          <h3 style={{ fontSize: 14, fontWeight: 600 }}>Change Passwords</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 600 }}>Change Your Password</h3>
         </div>
         <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 18 }}>
-          Leave blank to keep current password. Changes apply immediately on all devices.
+          Update the password for your signed-in account. This does not change another user’s password.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-          <label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 2 }}>
-              <ShieldCheck size={12} color="var(--primary)" />
-              <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>Admin Password</span>
-            </div>
+          <label style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>
+            New password
             <input
               type="password"
-              value={adminPass}
-              onChange={e => setAdminPass(e.target.value)}
-              placeholder="New password..."
+              autoComplete="new-password"
+              minLength={8}
+              value={newPassword}
+              onChange={e => setNewPassword(e.target.value)}
+              placeholder="At least 8 characters"
               style={inputStyle}
             />
           </label>
-          <label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 2 }}>
-              <Eye size={12} color="#f59e0b" />
-              <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>Viewer Password</span>
-            </div>
+          <label style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>
+            Confirm new password
             <input
               type="password"
-              value={viewerPass}
-              onChange={e => setViewerPass(e.target.value)}
-              placeholder="New password..."
+              autoComplete="new-password"
+              minLength={8}
+              value={confirmPassword}
+              onChange={e => setConfirmPassword(e.target.value)}
+              placeholder="Re-enter password"
               style={inputStyle}
             />
           </label>
@@ -172,7 +159,7 @@ export default function SettingsPage() {
           color: '#fff', cursor: 'pointer', fontFamily: 'var(--font)',
           fontWeight: 600, fontSize: 13, transition: 'background .3s'
         }}>
-          <KeyRound size={14} /> {passSaved ? 'Passwords Updated!' : 'Update Passwords'}
+          <KeyRound size={14} /> {passSaved ? 'Password Updated!' : 'Update Password'}
         </button>
       </Card>
 

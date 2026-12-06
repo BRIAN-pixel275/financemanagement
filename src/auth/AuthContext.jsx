@@ -1,91 +1,76 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
-
-const SESSION_KEY = 'cv_session';
 
 export const AuthContext = createContext(null);
 
+function toAppUser(authUser) {
+  if (!authUser) return null;
+
+  return {
+    id: authUser.id,
+    email: authUser.email,
+    username: authUser.email?.split('@')[0] || 'user',
+    role: authUser.app_metadata?.role,
+  };
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const s = sessionStorage.getItem(SESSION_KEY);
-      return s ? JSON.parse(s) : null;
-    } catch { return null; }
-  });
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
 
-  const login = async (username, password) => {
-    // Only allow admin or viewer
-    if (!['admin', 'viewer'].includes(username)) {
-      return { ok: false, error: 'Invalid username' };
+  useEffect(() => {
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUser(toAppUser(session?.user));
+      setReady(true);
+    });
+
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (!active) return;
+      if (error) console.error('Could not restore the sign-in session:', error.message);
+      setUser(toAppUser(session?.user));
+      setReady(true);
+    }).catch((error) => {
+      if (!active) return;
+      console.error('Could not restore the sign-in session:', error.message);
+      setUser(null);
+      setReady(true);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const login = async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { ok: false, error: error.message };
+
+    const role = data.user?.app_metadata?.role;
+    if (!['admin', 'viewer'].includes(role)) {
+      await supabase.auth.signOut();
+      return {
+        ok: false,
+        error: 'This account has no authorized ClubVault role. Contact your administrator.',
+      };
     }
 
-    try {
-      // Try the edge function first (hashed passwords)
-      const { data, error } = await supabase.functions.invoke('verify-password', {
-        body: { username, password }
-      });
-
-      if (!error && data?.ok) {
-        const role = username === 'admin' ? 'admin' : 'viewer';
-        const session = { username, role, loginAt: new Date().toISOString() };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        setUser(session);
-        return { ok: true };
-      }
-
-      // Fallback — check plain text in settings table
-      const key = username === 'admin' ? 'adminPass' : 'viewerPass';
-      const { data: row } = await supabase
-        .from('settings')
-        .select('value')
-        .eq('key', key)
-        .single();
-
-      if (row?.value === password) {
-        const role = username === 'admin' ? 'admin' : 'viewer';
-        const session = { username, role, loginAt: new Date().toISOString() };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        setUser(session);
-        return { ok: true };
-      }
-
-      // Final fallback — default hardcoded passwords
-      const defaults = { admin: 'admin123', viewer: 'viewer123' };
-      if (defaults[username] === password) {
-        const role = username === 'admin' ? 'admin' : 'viewer';
-        const session = { username, role, loginAt: new Date().toISOString() };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        setUser(session);
-        return { ok: true };
-      }
-
-      return { ok: false, error: 'Invalid username or password' };
-
-    } catch (err) {
-      // If everything fails, use default passwords
-      const defaults = { admin: 'admin123', viewer: 'viewer123' };
-      if (defaults[username] === password) {
-        const role = username === 'admin' ? 'admin' : 'viewer';
-        const session = { username, role, loginAt: new Date().toISOString() };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        setUser(session);
-        return { ok: true };
-      }
-      return { ok: false, error: 'Invalid username or password' };
-    }
+    return { ok: true };
   };
 
-  const logout = () => {
-    sessionStorage.removeItem(SESSION_KEY);
-    setUser(null);
+  const logout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('Could not sign out:', error.message);
   };
 
-  const isAdmin  = user?.role === 'admin';
+  const isAdmin = user?.role === 'admin';
   const isViewer = user?.role === 'viewer';
-  const canEdit  = isAdmin;
+  const canEdit = isAdmin;
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAdmin, isViewer, canEdit }}>
+    <AuthContext.Provider value={{ user, ready, login, logout, isAdmin, isViewer, canEdit }}>
       {children}
     </AuthContext.Provider>
   );

@@ -77,19 +77,29 @@ const DEFAULT_SETTINGS = {
   currency: 'KSh',
   fiscalYear: '2026',
   email: '',
-  adminPass: 'admin123',
-  viewerPass: 'viewer123',
 };
 
 export function getSettings() {
   try {
     const raw = localStorage.getItem('cv_settings');
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    if (!raw) return DEFAULT_SETTINGS;
+
+    const stored = JSON.parse(raw);
+    const safeSettings = { ...stored };
+    delete safeSettings.adminPass;
+    delete safeSettings.viewerPass;
+    if ('adminPass' in stored || 'viewerPass' in stored) {
+      localStorage.setItem('cv_settings', JSON.stringify(safeSettings));
+    }
+    return { ...DEFAULT_SETTINGS, ...safeSettings };
   } catch { return DEFAULT_SETTINGS; }
 }
 
 export function saveSettings(s) {
-  localStorage.setItem('cv_settings', JSON.stringify({ ...DEFAULT_SETTINGS, ...s }));
+  const safeSettings = { ...s };
+  delete safeSettings.adminPass;
+  delete safeSettings.viewerPass;
+  localStorage.setItem('cv_settings', JSON.stringify({ ...DEFAULT_SETTINGS, ...safeSettings }));
 }
 
 // ── Budget (localStorage) ─────────────────────────────────────────────────────

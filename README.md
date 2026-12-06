@@ -4,7 +4,7 @@
 
 # ClubVault — Club Finance Manager
 
-ClubVault is a lightweight, offline-first financial management system built for club treasurers. It runs entirely in the browser — no server, no database, no subscription required.
+ClubVault is a financial management app for club treasurers. It uses Supabase Auth for sign-in and a Supabase database for transactions. Club details and budget targets are kept in the current browser's local storage.
 
 ---
 
@@ -22,12 +22,25 @@ Open **http://localhost:5173** in your browser.
 ## How It Works
 
 ### Login & Roles
-ClubVault supports two users. On the login screen, select your role and enter your password:
+Sign in with the email and password of an account created in Supabase Auth. ClubVault supports two roles:
 
-- **Admin** (`admin` / `admin123`) — full access to all features
-- **Viewer** (`viewer` / `viewer123`) — read-only access; can view and print reports
+- **Admin** — can view and manage transactions and configure club settings.
+- **Viewer** — can view transactions and reports but cannot change financial records.
 
-Passwords can be changed anytime under **Settings**.
+Roles are read from the account's trusted `app_metadata.role` claim. Assign `admin` or `viewer` in Supabase; do not put roles in user-editable metadata.
+
+### Supabase Setup
+
+1. Link this project to your Supabase project and apply the database migration:
+
+   ```bash
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase db push
+   ```
+
+2. In Supabase **Authentication → Providers → Email**, enable email/password sign-in and disable public sign-ups. Create the admin and viewer accounts yourself.
+3. In **Authentication → Users**, edit each account's **app metadata** to set `{"role":"admin"}` or `{"role":"viewer"}`. The role takes effect after that user signs in again.
+4. Remove the previously deployed `verify-password` and `hash-password` Edge Functions from the Supabase project's Edge Functions page. The old shared passwords and stored password values are no longer supported; issue new individual account passwords.
 
 ---
 
@@ -57,20 +70,9 @@ A full chronological audit log of every transaction, each stamped with a unique 
 ---
 
 ### Settings *(Admin only)*
-Configure the club name, treasurer name, currency symbol, and fiscal year. Set monthly budget targets for each expense category. Change the admin and viewer passwords. The danger zone lets you wipe all transaction data if needed.
+Configure the club name, treasurer name, currency symbol, and fiscal year. Set monthly budget targets for each expense category. Each user can change their own account password here. The danger zone lets you wipe all transaction data if needed.
 
 ---
 
 ## Data & Privacy
-All data is stored in your browser's **localStorage**. Nothing is sent to any server. Data persists between sessions on the same device and browser. To back up your data, use the **Export CSV** button in Reports.
-
----
-
-## Default Credentials
-
-| Role   | Username | Password   |
-|--------|----------|------------|
-| Admin  | admin    | admin123   |
-| Viewer | viewer   | viewer123  |
-
-*Change these immediately in Settings after first login.*
+Transactions are stored in the configured Supabase project and protected by database row-level security. Club details and budgets are stored in browser localStorage and do not sync between devices. Use **Export CSV** in Reports to back up transaction data.

@@ -10,9 +10,23 @@ import Accountability from './pages/Accountability';
 import SettingsPage from './pages/SettingsPage';
 
 function AppShell() {
-  const { user, isAdmin } = useAuth();
+  const { user, ready, isAdmin, logout } = useAuth();
 
+  if (!ready) {
+    return <div role="status" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>Loading session…</div>;
+  }
   if (!user) return <LoginPage />;
+  if (!['admin', 'viewer'].includes(user.role)) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
+        <div>
+          <h1>Account access is not configured</h1>
+          <p>Ask your administrator to assign an authorized ClubVault role.</p>
+          <button onClick={logout}>Sign out</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>

@@ -42,7 +42,7 @@ export default function Sidebar() {
 
         {/* Role badge */}
         {user && (
-          <div style={{ margin: '12px 10px 4px', padding: '8px 12px', borderRadius: 8, background: isAdmin ? 'rgba(59,130,246,0.1)' : 'rgba(245,158,11,0.1)', border: `1px solid ${isAdmin ? 'rgba(59,130,246,0.2)' : 'rgba(245,158,11,0.2)'}`, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ margin: '12px 10px 4px', padding: '8px 12px', borderRadius: 8, background: isAdmin ? 'rgba(250,74,104,0.1)' : 'rgba(240,173,104,0.1)', border: `1px solid ${isAdmin ? 'rgba(250,74,104,0.2)' : 'rgba(240,173,104,0.2)'}`, display: 'flex', alignItems: 'center', gap: 8 }}>
             {isAdmin ? <ShieldCheck size={13} color="var(--primary)" /> : <Eye size={13} color="#f59e0b" />}
             <div>
               <div style={{ fontSize: 11, fontWeight: 700, color: isAdmin ? 'var(--primary)' : '#f59e0b', textTransform: 'uppercase' }}>{user.username}</div>
@@ -115,7 +115,9 @@ export default function Sidebar() {
             background: isActive ? 'var(--primary-glow)' : 'transparent',
           })}>
             <Icon size={18} />
-            <span style={{ fontSize: 9, fontWeight: 600 }}>{label.split(' ')[0]}</span>
+            <span style={{ fontSize: 9, fontWeight: 600 }}>
+              {label === 'Transactions' ? 'Activity' : label === 'Analytics' ? 'Insights' : label === 'Accountability' ? 'Audit' : label}
+            </span>
           </NavLink>
         ))}
       </nav>

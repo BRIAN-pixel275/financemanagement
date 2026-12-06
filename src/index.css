@@ -3,20 +3,22 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #0a0f1e;
-  --surface: #111827;
-  --surface2: #1a2236;
-  --border: #1e2d45;
-  --primary: #3b82f6;
-  --primary-glow: rgba(59,130,246,0.15);
-  --success: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --text: #e2e8f0;
-  --muted: #64748b;
+  --bg: #090809;
+  --surface: #171416;
+  --surface2: #211a1d;
+  --border: #33272c;
+  --primary: #fa4a68;
+  --primary-glow: rgba(250,74,104,0.16);
+  --success: #40d99a;
+  --danger: #ff6b76;
+  --warning: #f0ad68;
+  --text: #f5f0f2;
+  --muted: #968a8f;
   --font: 'Sora', sans-serif;
   --mono: 'JetBrains Mono', monospace;
 }
+
+::selection { background: rgba(250,74,104,.32); color: #fff; }
 
 body {
   background: var(--bg);
