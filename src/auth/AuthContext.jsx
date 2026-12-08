@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../supabase';
-
-export const AuthContext = createContext(null);
+import { AuthContext } from './auth-context';
 
 function toAppUser(authUser) {
   if (!authUser) return null;
@@ -74,8 +73,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { FileDown, FileText, Printer, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { subscribeToTransactions, getSummary, getSettings, fmt } from '../data/store';
 import { generateReportPDF } from '../utils/pdfGenerator';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 import Card from '../components/Card';
 
 export default function Reports() {
@@ -23,7 +23,12 @@ export default function Reports() {
     return () => unsub();
   }, []);
 
-  useEffect(() => { setPdfUrl(null); setShowPreview(false); }, [period]);
+  const handlePeriodChange = nextPeriod => {
+    if (nextPeriod === period) return;
+    setPeriod(nextPeriod);
+    setPdfUrl(null);
+    setShowPreview(false);
+  };
 
   const now = new Date();
   const filtered = txns.filter(t => {
@@ -119,7 +124,7 @@ export default function Reports() {
 
       <div className="fade-up-2" style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
         {[['all','All Time'],['month','This Month'],['quarter','This Quarter'],['year','This Year']].map(([v, l]) => (
-          <button key={v} onClick={() => setPeriod(v)} style={{ padding: '7px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 500, background: period === v ? 'var(--primary)' : 'var(--surface2)', color: period === v ? '#fff' : 'var(--muted)' }}>{l}</button>
+          <button key={v} onClick={() => handlePeriodChange(v)} style={{ padding: '7px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 500, background: period === v ? 'var(--primary)' : 'var(--surface2)', color: period === v ? '#fff' : 'var(--muted)' }}>{l}</button>
         ))}
       </div>
 

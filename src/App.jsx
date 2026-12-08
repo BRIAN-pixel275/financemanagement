@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './auth/AuthContext';
+import { AuthProvider } from './auth/AuthContext';
+import { useAuth } from './auth/auth-context';
 import LoginPage from './auth/LoginPage';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';

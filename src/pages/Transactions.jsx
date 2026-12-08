@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { subscribeToTransactions, addTransaction, updateTransaction, deleteTransaction, getSettings, fmt } from '../data/store';
 import TransactionModal from '../components/TransactionModal';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 
 export default function Transactions() {
   const [txns, setTxns]     = useState([]);

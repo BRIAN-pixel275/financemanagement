@@ -4,7 +4,7 @@ import {
   FileText, ShieldCheck, Settings, Vault, LogOut, Eye
 } from 'lucide-react';
 import { getSettings } from '../data/store';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 
 const NAV_ALL = [
   { path: '/dashboard',      icon: LayoutDashboard, label: 'Dashboard'      },

@@ -1,17 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../data/store';
 
 const EMPTY = { type: 'income', date: new Date().toISOString().split('T')[0], category: '', description: '', amount: '' };
 
-export default function TransactionModal({ open, onClose, onSave, initial = null }) {
-  const [form, setForm] = useState(EMPTY);
-
-  useEffect(() => {
-    setForm(initial ? { ...initial } : EMPTY);
-  }, [initial, open]);
-
-  if (!open) return null;
+function TransactionModalForm({ onClose, onSave, initial }) {
+  const [form, setForm] = useState(() => initial ? { ...initial } : { ...EMPTY });
 
   const cats = form.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -104,5 +98,18 @@ export default function TransactionModal({ open, onClose, onSave, initial = null
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TransactionModal({ open, onClose, onSave, initial = null }) {
+  if (!open) return null;
+
+  return (
+    <TransactionModalForm
+      key={initial?.id ?? 'new'}
+      initial={initial}
+      onClose={onClose}
+      onSave={onSave}
+    />
   );
 }

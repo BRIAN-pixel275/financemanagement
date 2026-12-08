@@ -8,7 +8,7 @@ import {
   addTransaction, fmt, getSettings, getSummary, subscribeToTransactions,
 } from '../data/store';
 import TransactionModal from '../components/TransactionModal';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 function buildChartData(transactions) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Vault, Eye, EyeOff } from 'lucide-react';
-import { useAuth } from './AuthContext';
+import { useAuth } from './auth-context';
 import { getSettings } from '../data/store';
 
 const inputStyle = {
